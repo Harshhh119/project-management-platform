@@ -1,19 +1,31 @@
-export default function App() {
-  const apiUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ProtectedLayout } from "./components/Layout";
+import { AuthProvider } from "./context/AuthContext";
+import DashboardPage from "./pages/DashboardPage";
+import LoginPage from "./pages/LoginPage";
+import ProjectDetailPage from "./pages/ProjectDetailPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import RegisterPage from "./pages/RegisterPage";
+import TaskDetailPage from "./pages/TaskDetailPage";
 
+export default function App() {
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 720, margin: "4rem auto", padding: "0 1rem" }}>
-      <h1>TaskFlow Project Management Platform</h1>
-      <p>
-        Backend API &amp; MySQL Database Design phase is active. Interactive API docs are available at{" "}
-        <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer">
-          Swagger UI
-        </a>
-        .
-      </p>
-      <p>
-        Configured API Base URL: <code>{apiUrl}</code>
-      </p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route element={<ProtectedLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+            <Route path="/tasks/:taskId" element={<TaskDetailPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
