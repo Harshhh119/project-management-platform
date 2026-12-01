@@ -209,3 +209,50 @@ def test_pbac_task_policies_and_filtering(client: TestClient) -> None:
     body = list_res.json()
     assert body["meta"]["total"] == 1
     assert body["data"][0]["id"] == task_id
+
+
+def test_dashboard_stats_and_user_search(client: TestClient) -> None:
+    token, user = _register_and_login(client, "dash@example.com", "dashuser", "Dash User")
+    _register_and_login(client, "other@example.com", "otheruser", "Other User")
+
+    # User search
+    users_res = client.get("/api/v1/users", params={"q": "other"}, headers=_auth_headers(token))
+    assert users_res.status_code == 200
+    assert len(users_res.json()["data"]) == 1
+    assert users_res.json()["data"][0]["username"] == "otheruser"
+
+    # Create project + 2 tasks (1 completed, 1 todo)
+    p_res = client.post(
+        "/api/v1/projects",
+        json={"name": "Stats Project", "description": "Metrics"},
+        headers=_auth_headers(token),
+    )
+    project_id = p_res.json()["data"]["id"]
+
+    due = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
+    client.post(
+        f"/api/v1/projects/{project_id}/tasks",
+        json={
+            "title": "Done task",
+            "description": "All done",
+            "priority": "Medium",
+            "status": "Completed",
+            "due_date": due,
+            "assignee_id": user["id"],
+        },
+        headers=_auth_headers(token),
+    )
+    client.post(
+        f"/api/v1/projects/{project_id}/tasks",
+        json={"title": "Pending task", "priority": "Low"},
+        headers=_auth_headers(token),
+    )
+
+    stats_res = client.get("/api/v1/dashboard/stats", headers=_auth_headers(token))
+    assert stats_res.status_code == 200
+    stats = stats_res.json()["data"]
+    assert stats["total_projects"] == 1
+    assert stats["active_projects"] == 1
+    assert stats["total_tasks"] == 2
+    assert stats["completed_tasks"] == 1
+    assert stats["pending_tasks"] == 1
