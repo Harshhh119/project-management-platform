@@ -1,0 +1,80 @@
+{
+  "version": "1.0",
+  "policies": {
+    "project:view": {
+      "description": "A user can only view projects of which they are a member.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_member" }
+      ],
+      "deny_message": "Only project members can view this project."
+    },
+    "project:update": {
+      "description": "Only the project owner may update project details.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_owner" }
+      ],
+      "deny_message": "Only the project owner can update project details."
+    },
+    "project:delete": {
+      "description": "Only the project owner may delete a project.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_owner" }
+      ],
+      "deny_message": "Only the project owner can delete this project."
+    },
+    "project:manage_members": {
+      "description": "Only the project owner may add or remove project members.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_owner" }
+      ],
+      "deny_message": "Only the project owner can manage project members."
+    },
+    "task:create": {
+      "description": "Only project members may create tasks.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_member" }
+      ],
+      "deny_message": "Only project members can create tasks in this project."
+    },
+    "task:view": {
+      "description": "Only project members may view tasks in a project.",
+      "match": "all",
+      "conditions": [
+        { "rule": "is_project_member" }
+      ],
+      "deny_message": "Only project members can view tasks in this project."
+    },
+    "task:update": {
+      "description": "A task may be updated if the user created the task or is assigned to it.",
+      "match": "any",
+      "conditions": [
+        { "rule": "is_task_creator" },
+        { "rule": "is_task_assignee" }
+      ],
+      "deny_message": "Only the task creator or assignee can update this task."
+    },
+    "task:delete": {
+      "description": "A task may only be deleted if its status is Todo and the requesting user is the project owner.",
+      "match": "all",
+      "conditions": [
+        { "rule": "task_status_equals", "value": "Todo" },
+        { "rule": "is_project_owner" }
+      ],
+      "deny_message": "Tasks can only be deleted by the project owner when status is Todo."
+    },
+    "task:complete": {
+      "description": "A task may only be marked as Completed if it has an assignee and all required fields are filled.",
+      "match": "all",
+      "conditions": [
+        { "rule": "task_has_assignee" },
+        { "rule": "task_required_fields_complete", "fields": ["title", "description", "priority", "due_date", "assignee_id"] }
+      ],
+      "deny_message": "Task cannot be marked as Completed without an assignee and all required fields (title, description, priority, due_date)."
+    }
+  }
+}
